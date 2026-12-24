@@ -35,10 +35,15 @@
 {{ define "main" }}
 {{- $pages := where site.RegularPages "Type" "posts" -}}
 {{- /* Tile sizes repeat every 9 posts and fill a 4x4 block exactly. Posts left
-       over after the last full block all get the default small tile. */ -}}
+       over after the last full block all get the default small tile, except when
+       there are 8 of them: a wide last tile then fills the block. */ -}}
 {{- $sizes := slice "large" "wide" "small" "tall" "tall" "wide" "small" "small" "small" -}}
 {{- $blockSize := len $sizes -}}
 {{- $inFullBlocks := mul (div (len $pages) $blockSize) $blockSize -}}
+{{- $leftoverSizes := slice -}}
+{{- if eq (sub (len $pages) $inFullBlocks) 8 -}}
+  {{- $leftoverSizes = slice "large" "wide" "small" "tall" "tall" "wide" "small" "wide" -}}
+{{- end -}}
 {{- /* Rendered width of a cover image per tile size. Small and tall tiles crop
        the sides of landscape photos, so the photo is drawn wider than the tile. */ -}}
 {{- $wideSizes := "(max-width: 900px) 100vw, 50vw" -}}
@@ -49,7 +54,11 @@
 <ul class="mosaic">
   {{- range $i, $page := $pages }}
     {{- $size := "small" }}
-    {{- if lt $i $inFullBlocks }}{{ $size = index $sizes (mod $i $blockSize) }}{{ end }}
+    {{- if lt $i $inFullBlocks }}
+      {{- $size = index $sizes (mod $i $blockSize) }}
+    {{- else }}
+      {{- with index $leftoverSizes (sub $i $inFullBlocks) }}{{ $size = . }}{{ end }}
+    {{- end }}
     {{- $tag := "" }}
     {{- with .Params.tags }}{{ $tag = index . 0 | urlize }}{{ end }}
     <li class="tile tile--{{ $size }}{{ with $tag }} tile--{{ . }}{{ end }}{{ if .Params.cover }} tile--cover{{ end }}">
