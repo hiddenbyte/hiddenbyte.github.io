@@ -154,6 +154,19 @@ body {
     font-size: 2em;
 }
 
+// Sized and placed to line up with the capital letters of the title.
+.tile-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.35em;
+    vertical-align: -0.15em;
+
+    svg {
+        display: block;
+    }
+}
+
 // Label that keeps the title readable and shows the tag colour.
 .mosaic .tile-title {
     @include label((-$label-padding-y) (-$label-padding-x) 0);

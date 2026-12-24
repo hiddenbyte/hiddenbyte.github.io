@@ -59,8 +59,6 @@
 {{- $coverSizes := dict "large" $wideSizes "wide" $wideSizes "tall" $narrowSizes "small" $narrowSizes -}}
 {{- /* The first two posts are on screen at load; the first is the largest item on phones. */ -}}
 {{- $loading := slice "high" "eager" -}}
-{{- /* Emoji shown before the title, by the post's first tag. */ -}}
-{{- $emojis := dict "hiking" "🥾" "photography" "📷" "essay" "✍️" "software" "💻" "quote" "💬" -}}
 <ul class="mosaic">
   {{- range $i, $page := $pages }}
     {{- $size := "small" }}
@@ -71,12 +69,15 @@
     {{- end }}
     {{- $tag := "" }}
     {{- with .Params.tags }}{{ $tag = index . 0 | urlize }}{{ end }}
+    {{- /* Icon shown before the title: assets/icons/<first tag>.svg, if there is one. */ -}}
+    {{- $icon := false }}
+    {{- with $tag }}{{ $icon = resources.Get (printf "icons/%s.svg" .) }}{{ end }}
     <li class="tile tile--{{ $size }}{{ with $tag }} tile--{{ . }}{{ end }}{{ if .Params.cover }} tile--cover{{ end }}">
       {{- with .Params.cover }}
       {{ partial "cover.html" (dict "page" $page "image" . "position" $page.Params.cover_position "sizes" (index $coverSizes $size) "loading" (index $loading $i | default "lazy")) }}
       {{- end }}
       <a class="tile-link" href="{{ .Permalink }}">
-        <span class="tile-title">{{ with index $emojis $tag }}<span role="img" aria-label="{{ $tag }}">{{ . }}</span> {{ end }}{{ .Title }}</span>
+        <span class="tile-title">{{ with $icon }}<span class="tile-icon" role="img" aria-label="{{ $tag }}">{{ .Content | safeHTML }}</span>{{ end }}{{ .Title }}</span>
         <time class="tile-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02-01-2006" }}</time>
       </a>
     </li>
