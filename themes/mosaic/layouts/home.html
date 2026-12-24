@@ -1,0 +1,66 @@
+{{ define "title" }}
+  Posts
+{{ end }}
+
+{{ define "meta" }}
+<meta name="description" content="notes from my random mind">
+{{- /* No favicon yet: an empty icon stops browsers requesting a missing /favicon.ico. */}}
+<link rel="icon" href="data:,">
+{{ end }}
+
+{{ define "styles" }}
+{{- /* Inlined: it is small, and a separate file would delay the first paint. */ -}}
+{{ $style := resources.Get "sass/mosaic.scss" | css.Sass | resources.Minify }}
+<style>{{ $style.Content | safeCSS }}</style>
+{{ end }}
+
+{{ define "header" }}
+{{- $cover := site.Params.header_cover }}
+<header class="tile tile--header{{ if $cover }} tile--cover{{ end }}">
+  {{- with $cover }}
+    {{- $page := site.GetPage .post }}
+    {{- if $page }}
+  {{ partial "cover.html" (dict "page" $page "image" .image "position" .position "sizes" "100vw" "widths" (slice 480 720 840 1080 1600 2160) "loading" "high") }}
+    {{- else }}
+      {{- errorf "header_cover in config.toml: post %q not found." .post }}
+    {{- end }}
+  {{- end }}
+  <a class="tile-link" href="{{ site.Home.Permalink }}">
+    <h1 class="tile-title">{{ site.Title }}</h1>
+    <p class="blog-description">notes from my random mind</p>
+  </a>
+</header>
+{{ end }}
+
+{{ define "main" }}
+{{- $pages := where site.RegularPages "Type" "posts" -}}
+{{- /* Tile sizes repeat every 9 posts and fill a 4x4 block exactly. Posts left
+       over after the last full block all get the default small tile. */ -}}
+{{- $sizes := slice "large" "wide" "small" "tall" "tall" "wide" "small" "small" "small" -}}
+{{- $blockSize := len $sizes -}}
+{{- $inFullBlocks := mul (div (len $pages) $blockSize) $blockSize -}}
+{{- /* Rendered width of a cover image per tile size. Small and tall tiles crop
+       the sides of landscape photos, so the photo is drawn wider than the tile. */ -}}
+{{- $wideSizes := "(max-width: 900px) 100vw, 50vw" -}}
+{{- $narrowSizes := "(max-width: 500px) 100vw, (max-width: 900px) max(50vw, 470px), max(25vw, 470px)" -}}
+{{- $coverSizes := dict "large" $wideSizes "wide" $wideSizes "tall" $narrowSizes "small" $narrowSizes -}}
+{{- /* The first two posts are on screen at load; the first is the largest item on phones. */ -}}
+{{- $loading := slice "high" "eager" -}}
+<ul class="mosaic">
+  {{- range $i, $page := $pages }}
+    {{- $size := "small" }}
+    {{- if lt $i $inFullBlocks }}{{ $size = index $sizes (mod $i $blockSize) }}{{ end }}
+    {{- $tag := "" }}
+    {{- with .Params.tags }}{{ $tag = index . 0 | urlize }}{{ end }}
+    <li class="tile tile--{{ $size }}{{ with $tag }} tile--{{ . }}{{ end }}{{ if .Params.cover }} tile--cover{{ end }}">
+      {{- with .Params.cover }}
+      {{ partial "cover.html" (dict "page" $page "image" . "sizes" (index $coverSizes $size) "loading" (index $loading $i | default "lazy")) }}
+      {{- end }}
+      <a class="tile-link" href="{{ .Permalink }}">
+        <span class="tile-title">{{ .Title }}</span>
+        <time class="tile-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02-01-2006" }}</time>
+      </a>
+    </li>
+  {{- end }}
+</ul>
+{{ end }}

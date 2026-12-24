@@ -3,6 +3,7 @@ title: "Caminho da Nazaré"
 date: 2026-10-16
 draft: false
 tags: ["hiking", "photography"]
+cover: day-1/20261003_070906.jpg
 ---
 
 Another post where I wanted to write a lot, but it ended up being a dump of beautiful photos from a hike I did with two of my friends, at the beginning of this month. The trail we hiked is known as the [Caminho da Nazaré](https://caminhosdefatima.org/caminhos/caminho-da-nazare/), in the Leiria region, Portugal. It was a 54 km hike that’s normally split into three days, but we did it in two.

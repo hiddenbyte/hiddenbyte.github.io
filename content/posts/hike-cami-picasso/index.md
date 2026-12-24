@@ -3,6 +3,7 @@ title: "Camí de Picasso"
 date: 2026-10-07
 draft: false
 tags: ["hiking", "photography"]
+cover: day-1/IMG_20260902_073223254.jpg
 ---
 
 > "The only journey is the one within." - Rainer Maria Rilke(?)

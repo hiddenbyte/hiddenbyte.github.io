@@ -3,6 +3,7 @@ title: "Wandering through April"
 date: 2026-05-04T14:13:33+01:00
 draft: false
 tags: ["photography"]
+cover: IMG_20260404_190845572.jpg
 ---
 
 The following photos were taken during April of 2026.

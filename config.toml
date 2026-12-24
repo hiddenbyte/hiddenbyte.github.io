@@ -1,6 +1,13 @@
 baseURL = "https://mehul.pt/"
 languageCode = "en-us"
 title = "hiddenbyte.log"
+theme = ["mosaic", "classic"]
+
+# Photo behind the home page header (mosaic theme).
+[params.header_cover]
+  post = "/posts/the-free-fall"
+  image = "IMG_20251209_120648740.jpg"
+  position = "50% 50%" # part of the photo kept in view: 0% is the top, 100% the bottom
 
 [taxonomies]
   tag = "tags"

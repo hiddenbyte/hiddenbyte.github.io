@@ -3,6 +3,7 @@ title: "Slices of space-time"
 date: 2026-04-01T14:13:33+01:00
 draft: false
 tags: ["photography"]
+cover: IMG_20260301_092857725.jpg
 ---
 
 The following photos were taken during March of 2026.

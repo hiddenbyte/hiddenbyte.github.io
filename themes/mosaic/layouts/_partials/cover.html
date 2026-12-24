@@ -1,0 +1,29 @@
+{{- /* Renders a tile's cover image.
+  page:     page whose folder holds the image
+  image:    image path relative to that folder
+  sizes:    value of the <img> sizes attribute
+  position: (optional) CSS object-position, default is the centre
+  widths:   (optional) widths to generate
+  loading:  (optional) "high" or "eager" for images on screen at load, default is "lazy"
+*/ -}}
+{{- $src := .page.Resources.Get .image -}}
+{{- if not $src -}}
+  {{- errorf "Cover image %q not found for post %q. The path must be relative to the post's own folder." .image .page.File.Path -}}
+{{- else -}}
+  {{- $img := $src.Filter images.AutoOrient -}}
+  {{- $srcset := slice -}}
+  {{- range (.widths | default (slice 480 720 840 1080 1600)) -}}
+    {{- if le . $img.Width -}}
+      {{- $srcset = $srcset | append (printf "%s %dw" ($img.Resize (printf "%dx webp" .)).RelPermalink .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $fallback := $img.Resize (printf "%dx webp" (math.Min 1080 $img.Width | int)) -}}
+  <img
+    class="tile-cover"
+    src="{{ $fallback.RelPermalink }}"
+    {{ with $srcset }}srcset="{{ delimit . ", " }}" sizes="{{ $.sizes }}"{{ end }}
+    {{ with .position }}style="object-position: {{ . | safeCSS }}"{{ end }}
+    alt=""
+    {{ if eq .loading "high" }}fetchpriority="high"{{ else if ne .loading "eager" }}loading="lazy" decoding="async"{{ end }}
+  >
+{{- end -}}

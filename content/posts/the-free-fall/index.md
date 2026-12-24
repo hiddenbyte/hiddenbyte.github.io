@@ -3,6 +3,7 @@ title: "The Free Fall"
 date: 2026-07-24T22:03:33+01:00
 draft: false
 tags: ["essay"]
+cover: IMG_20251209_120648740.jpg
 ---
 
 From the moment we are born to the moment we die, we are free falling; we are actually free falling way before we are born — or before becoming conscious — and we will continue to free fall after we die — or after becoming unconscious again.

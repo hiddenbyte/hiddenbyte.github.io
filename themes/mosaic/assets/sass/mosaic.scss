@@ -1,0 +1,164 @@
+// `base` comes from the classic theme (see `theme` in config.toml).
+@import 'base';
+
+$tile-text-color: #fff;
+$tile-border-width: 2px;
+$tile-border-color: $pallete-color-5;
+$tile-padding: 16px;
+
+// Tiles run edge to edge; footer text lines up with the tile text.
+body {
+    margin: 0 0 8px;
+
+    header, main, footer {
+        max-width: none;
+    }
+
+    footer {
+        border-top: 0;
+        padding-left: $tile-padding;
+        padding-right: $tile-padding;
+    }
+}
+
+.mosaic {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(170px, auto);
+    gap: $tile-border-width;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// The shadow fills the grid gap, so neighbouring tiles share a single line.
+.tile {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    background-color: $pallete-color-6;
+    box-shadow: 0 0 0 $tile-border-width $tile-border-color;
+    transition: filter 0.2s ease;
+
+    &:hover {
+        filter: brightness(0.88);
+    }
+}
+
+.tile--software     { background-color: $tag-software-color; }
+.tile--essay        { background-color: $tag-essay-color; }
+.tile--quote        { background-color: $tag-quote-color; }
+.tile--photography  { background-color: $tag-photography-color; }
+.tile--hiking       { background-color: $tag-hiking-color; }
+
+.tile--large { grid-column: span 2; grid-row: span 2; }
+.tile--wide  { grid-column: span 2; }
+.tile--tall  { grid-row: span 2; }
+
+.tile--header {
+    min-height: 260px;
+    margin-bottom: $tile-border-width;
+
+    .tile-title {
+        margin: 0;
+        font-size: 2.4em;
+    }
+
+    .blog-description {
+        margin: 0;
+        color: inherit;
+    }
+}
+
+.tile-link {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: $tile-padding;
+    color: $tile-text-color;
+    text-decoration: none;
+
+    &:focus-visible {
+        outline: 3px solid $tile-text-color;
+        outline-offset: -3px;
+    }
+}
+
+.tile-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+// Darkens the photo behind the title (top) and the date (bottom).
+.tile--cover .tile-link {
+    position: relative;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.15) 50%, rgba(0, 0, 0, 0.6));
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+// Lighter than the post tiles, so more of the header photo shows.
+.tile--header.tile--cover .tile-link {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.45));
+}
+
+.tile-title {
+    font-weight: bold;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+}
+
+.tile--large .tile-title {
+    font-size: 2em;
+}
+
+.tile-date {
+    font-size: 0.75em;
+}
+
+@media (max-width: 900px) {
+    .mosaic {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: dense;
+    }
+}
+
+@media (max-width: 500px) {
+    .mosaic {
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: minmax(110px, auto);
+    }
+
+    .tile--large, .tile--wide, .tile--tall {
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    // Photos need more height than plain tiles to show their subject.
+    .mosaic .tile--cover {
+        min-height: 60vw;
+    }
+
+    .tile--header {
+        min-height: 170px;
+
+        .tile-title {
+            font-size: 1.9em;
+        }
+    }
+
+    .tile--large .tile-title {
+        font-size: 1.5em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tile {
+        transition: none;
+    }
+}
