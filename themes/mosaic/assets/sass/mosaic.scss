@@ -5,19 +5,14 @@ $tile-text-color: #fff;
 $tile-border-width: 4px;
 $tile-border-color: $pallete-color-1;
 $tile-padding: 16px;
+$footer-color: #00395c; // dark shade of $title-color, to pair with the header
 
-// Tiles run edge to edge; footer text lines up with the tile text.
+// Tiles run edge to edge.
 body {
-    margin: 0 0 8px;
+    margin: 0;
 
     header, main, footer {
         max-width: none;
-    }
-
-    footer {
-        border-top: 0;
-        padding-left: $tile-padding;
-        padding-right: $tile-padding;
     }
 }
 
@@ -56,7 +51,8 @@ body {
 .tile--tall  { grid-row: span 2; }
 
 .tile--header {
-    min-height: 260px;
+    min-height: 127px;
+    background-color: $title-color;
     margin-bottom: $tile-border-width;
 
     .tile-title {
@@ -68,6 +64,21 @@ body {
         margin: 0;
         color: inherit;
     }
+}
+
+.tile--footer {
+    min-height: 64px;
+    margin-top: $tile-border-width;
+    border-top: 0;
+    background-color: $footer-color;
+
+    .tile-link {
+        justify-content: center;
+    }
+}
+
+.tile-author {
+    text-decoration: underline;
 }
 
 .tile-link {
@@ -145,7 +156,7 @@ body {
     }
 
     .tile--header {
-        min-height: 170px;
+        min-height: 120px;
 
         .tile-title {
             font-size: 1.9em;

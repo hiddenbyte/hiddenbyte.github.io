@@ -29,8 +29,10 @@
     {{ block "main" . }}
     {{ end }}
     </main>
+    {{- block "footer" . }}
     <footer>
       Written by <a href="/pages/about">mehul</a>
     </footer>
+    {{- end }}
   </body>
 </html>

@@ -32,6 +32,14 @@
 </header>
 {{ end }}
 
+{{ define "footer" }}
+<footer class="tile tile--footer">
+  <a class="tile-link" href="/pages/about">
+    <span>Written by <span class="tile-author">mehul</span></span>
+  </a>
+</footer>
+{{ end }}
+
 {{ define "main" }}
 {{- $pages := where site.RegularPages "Type" "posts" -}}
 {{- /* Tile sizes repeat every 9 posts and fill a 4x4 block exactly. Posts left
