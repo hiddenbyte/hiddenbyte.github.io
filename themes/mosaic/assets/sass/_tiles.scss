@@ -41,12 +41,22 @@ $accent-color: #00395c; // dark shade of $title-color, for the header label and 
     font-size: 0.75em;
 }
 
-// Tiles run edge to edge.
+// Tiles run edge to edge. The page is at least as tall as the window, with the
+// spare height in `main`, so the footer stays at the bottom on short posts.
 body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh; // leaves out the address bar on phones
     margin: 0;
 
     header, main, footer {
+        width: 100%; // the side margins are automatic, which would shrink them
         max-width: none;
+    }
+
+    main {
+        flex: 1 0 auto;
     }
 }
 
