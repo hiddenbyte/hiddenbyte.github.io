@@ -15,29 +15,11 @@
 {{ end }}
 
 {{ define "header" }}
-{{- $cover := site.Params.header_cover }}
-<header class="tile tile--header{{ if $cover }} tile--cover{{ end }}">
-  {{- with $cover }}
-    {{- $page := site.GetPage .post }}
-    {{- if $page }}
-  {{ partial "cover.html" (dict "page" $page "image" .image "position" .position "sizes" "100vw" "widths" (slice 480 720 840 1080 1600 2160) "loading" "high") }}
-    {{- else }}
-      {{- errorf "header_cover in config.toml: post %q not found." .post }}
-    {{- end }}
-  {{- end }}
-  <a class="tile-link" href="{{ site.Home.Permalink }}">
-    <h1 class="tile-title">{{ site.Title }}</h1>
-    <p class="blog-description">notes from my random mind</p>
-  </a>
-</header>
+{{ partial "header-tile.html" . }}
 {{ end }}
 
 {{ define "footer" }}
-<footer class="tile tile--footer">
-  <a class="tile-link" href="/pages/about">
-    <span>Written by <span class="tile-author">mehul</span></span>
-  </a>
-</footer>
+{{ partial "footer-tile.html" . }}
 {{ end }}
 
 {{ define "main" }}
@@ -67,17 +49,13 @@
     {{- else }}
       {{- with index $leftoverSizes (sub $i $inFullBlocks) }}{{ $size = . }}{{ end }}
     {{- end }}
-    {{- $tag := "" }}
-    {{- with .Params.tags }}{{ $tag = index . 0 | urlize }}{{ end }}
-    {{- /* Icon shown before the title: assets/icons/<first tag>.svg, if there is one. */ -}}
-    {{- $icon := false }}
-    {{- with $tag }}{{ $icon = resources.Get (printf "icons/%s.svg" .) }}{{ end }}
+    {{- $tag := partial "first-tag.html" . }}
     <li class="tile tile--{{ $size }}{{ with $tag }} tile--{{ . }}{{ end }}{{ if .Params.cover }} tile--cover{{ end }}">
       {{- with .Params.cover }}
       {{ partial "cover.html" (dict "page" $page "image" . "position" $page.Params.cover_position "sizes" (index $coverSizes $size) "loading" (index $loading $i | default "lazy")) }}
       {{- end }}
       <a class="tile-link" href="{{ .Permalink }}">
-        <span class="tile-title">{{ with $icon }}<span class="tile-icon" role="img" aria-label="{{ $tag }}">{{ .Content | safeHTML }}</span>{{ end }}{{ .Title }}</span>
+        <span class="tile-title tile-title--tag">{{ partial "post-title.html" . }}</span>
         <time class="tile-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02-01-2006" }}</time>
       </a>
     </li>

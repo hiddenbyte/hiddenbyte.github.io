@@ -1,0 +1,78 @@
+{{- /* Lays out the photos in a post's HTML (context) and returns the new HTML.
+       Two or more photos in a row become a mosaic, a single one stays in the text.
+       Text in italics straight after a photo is its caption. */ -}}
+{{- $content := string . -}}
+{{- $photo := `<a class="?photo-link"?[^>]*><img[^>]*></a>` -}}
+{{- $caption := `<em>((?:[^<]|<a [^>]*>|</a>)*)</em>` -}}
+{{- $unit := printf `%s\s*(?:<br\s*/?>\s*)?(?:%s)?` $photo $caption -}}
+{{- $paragraph := printf `<p>\s*(?:%s\s*(?:<br\s*/?>\s*)*)+</p>` $unit -}}
+{{- $rowRatio := 3.0 -}}{{- /* ideal width of a row, relative to its height */ -}}
+
+{{- range findRE (printf `(?:%s\s*)+` $paragraph) $content -}}
+  {{- $run := . -}}
+  {{- $units := findRE $unit $run -}}
+  {{- $count := len $units -}}
+
+  {{- $figures := slice -}}
+  {{- range $i, $u := $units -}}
+    {{- $link := index (findRE $photo $u 1) 0 -}}
+    {{- $ratio := index (findRESubmatch `data-ratio="([\d.]+)"` $link 1) 0 1 | float -}}
+    {{- $text := "" -}}
+    {{- with findRESubmatch $caption $u 1 }}{{ $text = index . 0 1 }}{{ end -}}
+    {{- $label := "View photo in full size" -}}
+    {{- if gt $count 1 }}{{ $label = printf "View photo %d of %d in full size" (add $i 1) $count }}{{ end -}}
+    {{- with $text }}{{ $label = printf "%s: %s" $label (replace (. | plainify) `"` "&quot;") }}{{ end -}}
+    {{- $link = replace $link "View photo in full size" $label -}}
+    {{- $link = replaceRE ` data-ratio="[^"]*"` "" $link -}}
+    {{- $figures = $figures | append (dict "link" $link "caption" $text "ratio" $ratio) -}}
+  {{- end -}}
+
+  {{- $html := "" -}}
+  {{- if eq $count 1 -}}
+    {{- $f := index $figures 0 -}}
+    {{- $html = printf `<figure class="photo photo--single">%s%s</figure>` $f.link (cond (ne $f.caption "") (printf "<figcaption>%s</figcaption>" $f.caption) "") -}}
+  {{- else -}}
+    {{- /* Pick the row breaks that keep all rows closest to the ideal height. $best holds,
+           for the first 0, 1, 2... photos, the lowest total cost and where the last row starts. */ -}}
+    {{- $best := slice (dict "cost" 0.0 "start" 0) -}}
+    {{- range $end := seq $count -}}
+      {{- $choice := dict -}}
+      {{- $rowTotal := 0.0 -}}
+      {{- range $start := seq (sub $end 1) -1 0 -}}
+        {{- $rowTotal = add $rowTotal (index $figures $start).ratio -}}
+        {{- $off := math.Log (div $rowTotal $rowRatio) -}}
+        {{- $cost := add (index $best $start).cost (mul $off $off) -}}
+        {{- if or (not $choice) (lt $cost $choice.cost) }}{{ $choice = dict "cost" $cost "start" $start }}{{ end -}}
+      {{- end -}}
+      {{- $best = $best | append $choice -}}
+    {{- end -}}
+    {{- $rows := slice -}}{{- /* from last to first */ -}}
+    {{- $end := $count -}}
+    {{- range $figures -}}
+      {{- if gt $end 0 -}}
+        {{- $start := (index $best $end).start -}}
+        {{- $rows = $rows | append (dict "photos" (first (sub $end $start) (after $start $figures))) -}}
+        {{- $end = $start -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- range collections.Reverse $rows -}}
+      {{- $row := .photos -}}
+      {{- $rowTotal := 0.0 -}}
+      {{- range $row }}{{ $rowTotal = add $rowTotal .ratio }}{{ end -}}
+      {{- with $row -}}
+        {{- $html = print $html `<div class="photo-row">` -}}
+        {{- range . -}}
+          {{- $sizes := printf `sizes="(max-width: 500px) 100vw, %.0fvw"` (math.Ceil (mul 100 (div .ratio $rowTotal))) -}}
+          {{- $html = print $html (printf `<figure class="photo" style="--ratio: %.4f">` .ratio) (replaceRE `sizes="[^"]*"` $sizes .link) -}}
+          {{- with .caption }}{{ $html = print $html "<figcaption>" . "</figcaption>" }}{{ end -}}
+          {{- $html = print $html "</figure>" -}}
+        {{- end -}}
+        {{- $html = print $html "</div>" -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $html = printf `<div class="photo-mosaic">%s</div>` $html -}}
+  {{- end -}}
+  {{- $content = replace $content $run (print $html "\n") -}}
+{{- end -}}
+{{- return ($content | safeHTML) -}}

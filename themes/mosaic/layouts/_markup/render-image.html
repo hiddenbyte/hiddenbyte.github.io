@@ -1,0 +1,21 @@
+{{- /* A photo that links to a large version of itself. Resized copies also leave out
+       the location data that the originals may hold.
+       partials/photos.html relies on the exact form of this markup. */ -}}
+{{- $src := .Page.Resources.GetMatch .Destination -}}
+{{- if $src -}}
+  {{- $img := $src.Filter images.AutoOrient -}}
+  {{- $large := $img.Resize (printf "%dx webp" (math.Min 2160 $img.Width | int)) -}}
+  {{- $srcset := slice -}}
+  {{- range slice 480 720 1080 1600 -}}
+    {{- if lt . $img.Width -}}
+      {{- $srcset = $srcset | append (printf "%s %dw" ($img.Resize (printf "%dx webp" .)).RelPermalink .) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $srcset = $srcset | append (printf "%s %dw" $large.RelPermalink $large.Width) -}}
+  {{- $fallback := $img.Resize (printf "%dx webp" (math.Min 1080 $img.Width | int)) -}}
+  {{- /* The first photo is on screen at load unless a cover comes before it. */ -}}
+  {{- $eager := and (eq .Ordinal 0) (not .Page.Params.cover) -}}
+  <a class="photo-link" href="{{ $large.RelPermalink }}" aria-label="View photo in full size" data-ratio="{{ printf "%.4f" (div (float $img.Width) $img.Height) }}"><img src="{{ $fallback.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="(min-width: 752px) 720px, 100vw" alt="{{ .PlainText }}" width="{{ $img.Width }}" height="{{ $img.Height }}" {{ if $eager }}fetchpriority="high"{{ else }}loading="lazy" decoding="async"{{ end }}></a>
+{{- else -}}
+  <img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}" loading="lazy">
+{{- end -}}

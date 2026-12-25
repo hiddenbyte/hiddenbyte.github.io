@@ -1,0 +1,49 @@
+{{ define "title" }}
+  {{ .Title }} &ndash; {{ .Site.Title }}
+{{ end }}
+
+{{ define "meta" }}
+{{- with .Description | default (.Plain | htmlUnescape | truncate 155 | strings.TrimSpace) }}
+<meta name="description" content="{{ . }}">
+{{- end }}
+<link rel="icon" href="data:,">
+{{ end }}
+
+{{ define "styles" }}
+{{- /* Inlined, as on the home page. */ -}}
+{{ $style := resources.Get "sass/post.scss" | css.Sass | resources.Minify }}
+<style>{{ $style.Content | safeCSS }}</style>
+{{ end }}
+
+{{ define "header" }}
+{{ partial "header-tile.html" . }}
+{{ end }}
+
+{{ define "footer" }}
+{{ partial "footer-tile.html" . }}
+{{ end }}
+
+{{ define "main" }}
+{{- $tag := partial "first-tag.html" . -}}
+<article>
+  <header class="tile tile--post{{ with $tag }} tile--{{ . }}{{ end }}{{ if .Params.cover }} tile--cover{{ end }}">
+    {{- with .Params.cover }}
+    {{ partial "cover.html" (dict "page" $ "image" . "position" $.Params.cover_position "sizes" "100vw" "widths" (slice 480 720 840 1080 1600 2160) "loading" "high") }}
+    {{- end }}
+    <div class="tile-link">
+      <h1 class="tile-title tile-title--tag">{{ partial "post-title.html" . }}</h1>
+      <time class="tile-date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02-01-2006" }}</time>
+    </div>
+  </header>
+  <div class="post-content">
+    {{- $content := partial "photos.html" .Content }}
+    {{- /* Posts start their headings at level 3. The title is level 1 here, so move them up one level. */}}
+    {{- if not (findRE `<h2[ >]` $content 1) }}
+      {{- range slice 3 4 5 6 }}
+        {{- $content = replaceRE (printf `<(/?)h%d([ >])` .) (printf `<${1}h%d${2}` (sub . 1)) $content }}
+      {{- end }}
+    {{- end }}
+    {{ $content | safeHTML }}
+  </div>
+</article>
+{{ end }}

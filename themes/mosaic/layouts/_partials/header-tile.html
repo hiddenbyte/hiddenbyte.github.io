@@ -1,0 +1,20 @@
+{{- $cover := site.Params.header_cover }}
+<header class="tile tile--header{{ if $cover }} tile--cover{{ end }}">
+  {{- with $cover }}
+    {{- $page := site.GetPage .post }}
+    {{- if $page }}
+  {{ partial "cover.html" (dict "page" $page "image" .image "position" .position "sizes" "100vw" "widths" (slice 480 720 840 1080 1600 2160) "loading" "high") }}
+    {{- else }}
+      {{- errorf "header_cover in config.toml: post %q not found." .post }}
+    {{- end }}
+  {{- end }}
+  <a class="tile-link" href="{{ site.Home.Permalink }}">
+    {{- /* The main heading on the home page. On other pages that is the page's own title. */}}
+    {{- if .IsHome }}
+    <h1 class="tile-title">{{ site.Title }}</h1>
+    {{- else }}
+    <p class="tile-title">{{ site.Title }}</p>
+    {{- end }}
+    <p class="blog-description">notes from my random mind</p>
+  </a>
+</header>

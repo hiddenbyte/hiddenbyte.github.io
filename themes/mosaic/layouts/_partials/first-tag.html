@@ -1,0 +1,4 @@
+{{- /* Returns a post's first tag as used in class and file names, or "". */ -}}
+{{- $tag := "" -}}
+{{- with .Params.tags }}{{ $tag = index . 0 | urlize }}{{ end -}}
+{{- return $tag -}}

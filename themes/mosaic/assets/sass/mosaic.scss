@@ -1,43 +1,5 @@
-// `base` comes from the classic theme (see `theme` in config.toml).
-@import 'base';
-
-$tile-text-color: #fff;
-$tile-border-width: 4px;
-$tile-border-color: $pallete-color-1;
-$tile-padding: 16px;
-$tile-tint: 65%; // share of the tag colour in the tile background, the rest is white
-$label-padding-x: 8px;
-$label-padding-y: 4px;
-$label-opacity: 0.85;
-$label-blur: 6px;
-$date-label-color: rgba(0, 0, 0, 0.6);
-$accent-color: #00395c; // dark shade of $title-color, for the header label and the footer
-
-// Light background of a tile, and the full colour of its title label, which is
-// see-through over a photo.
-@mixin tile-color($color) {
-    --tile-color: #{mix($color, #fff, $tile-tint)};
-    --label-color: #{$color};
-    --cover-label-color: #{rgba($color, $label-opacity)};
-}
-
-// Shape of the label behind a title or date. The negative margins cancel out
-// the padding, so the text stays where it would be without a label.
-@mixin label($margin) {
-    align-self: flex-start;
-    margin: $margin;
-    padding: $label-padding-y $label-padding-x;
-    border-radius: 3px;
-}
-
-// Tiles run edge to edge.
-body {
-    margin: 0;
-
-    header, main, footer {
-        max-width: none;
-    }
-}
+// Home page.
+@import 'tiles';
 
 .mosaic {
     display: grid;
@@ -49,148 +11,17 @@ body {
     list-style: none;
 }
 
-// The shadow fills the grid gap, so neighbouring tiles share a single line.
-.tile {
-    position: relative;
-    display: flex;
-    overflow: hidden;
-    @include tile-color($pallete-color-6);
-    background-color: var(--tile-color);
-    box-shadow: 0 0 0 $tile-border-width $tile-border-color;
-    transition: filter 0.2s ease;
-
-    &:hover {
-        filter: brightness(0.88);
-    }
-}
-
-.tile--software     { @include tile-color($tag-software-color); }
-.tile--essay        { @include tile-color($tag-essay-color); }
-.tile--quote        { @include tile-color($tag-quote-color); }
-.tile--photography  { @include tile-color($tag-photography-color); }
-.tile--hiking       { @include tile-color($tag-hiking-color); }
-
 .tile--large { grid-column: span 2; grid-row: span 2; }
 .tile--wide  { grid-column: span 2; }
 .tile--tall  { grid-row: span 2; }
-
-.tile--header {
-    min-height: 127px;
-    background-color: $title-color;
-    margin-bottom: $tile-border-width;
-
-    .tile-title {
-        @include label((-$label-padding-y) (-$label-padding-x)); // keeps the header's height
-        background-color: $accent-color;
-        font-size: 2.4em;
-    }
-
-    .blog-description {
-        margin: 0;
-        color: inherit;
-    }
-}
-
-.tile--footer {
-    min-height: 64px;
-    margin-top: $tile-border-width;
-    border-top: 0;
-    background-color: $accent-color;
-
-    .tile-link {
-        justify-content: center;
-    }
-}
-
-// Mirrors the header: a blue label on navy instead of a navy one on blue.
-.tile-author {
-    @include label(0 0 0 4px);
-    background-color: $title-color;
-}
-
-.tile-link {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-    padding: $tile-padding;
-    color: $tile-text-color;
-    text-decoration: none;
-
-    &:focus-visible {
-        outline: 3px solid $tile-text-color;
-        outline-offset: -3px;
-    }
-}
-
-.tile-cover {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-// Keeps the text above the photo.
-.tile--cover .tile-link {
-    position: relative;
-}
-
-// The tagline has no label, so a header photo is darkened behind it.
-.tile--header.tile--cover .tile-link {
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
-    background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0) 65%, rgba(0, 0, 0, 0.45));
-}
-
-.tile-title {
-    font-weight: bold;
-    line-height: 1.25;
-    overflow-wrap: break-word;
-}
 
 .tile--large .tile-title {
     font-size: 2em;
 }
 
-// Sized and placed to line up with the capital letters of the title.
-.tile-icon {
-    display: inline-block;
-    width: 1em;
-    height: 1em;
-    margin-right: 0.35em;
-    vertical-align: -0.15em;
-
-    svg {
-        display: block;
-    }
-}
-
-// Label that keeps the title readable and shows the tag colour.
-.mosaic .tile-title {
-    @include label((-$label-padding-y) (-$label-padding-x) 0);
-    background-color: var(--label-color);
-}
-
-.mosaic .tile--cover .tile-title {
-    background-color: var(--cover-label-color);
-    -webkit-backdrop-filter: blur($label-blur);
-    backdrop-filter: blur($label-blur);
-}
-
 // A white outline would be hard to see on the light background.
 .mosaic .tile:not(.tile--cover) .tile-link:focus-visible {
     outline-color: $accent-color;
-}
-
-// The same on every post, so only the title's label shows the tag.
-.tile-date {
-    @include label(0 (-$label-padding-x) (-$label-padding-y));
-    background-color: $date-label-color;
-    -webkit-backdrop-filter: blur($label-blur);
-    backdrop-filter: blur($label-blur);
-    font-size: 0.75em;
 }
 
 @media (max-width: 900px) {
@@ -216,21 +47,7 @@ body {
         min-height: 60vw;
     }
 
-    .tile--header {
-        min-height: 120px;
-
-        .tile-title {
-            font-size: 1.9em;
-        }
-    }
-
     .tile--large .tile-title {
         font-size: 1.5em;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tile {
-        transition: none;
     }
 }

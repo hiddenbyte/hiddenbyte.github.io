@@ -1,0 +1,6 @@
+{{- /* A post's title, after the icon of its first tag: assets/icons/<tag>.svg, if there is one.
+       Context: the post. */ -}}
+{{- $icon := false -}}
+{{- $tag := partial "first-tag.html" . -}}
+{{- with $tag }}{{ $icon = resources.Get (printf "icons/%s.svg" .) }}{{ end -}}
+{{- with $icon }}<span class="tile-icon" role="img" aria-label="{{ $tag }}">{{ .Content | safeHTML }}</span>{{ end }}{{ .Title -}}

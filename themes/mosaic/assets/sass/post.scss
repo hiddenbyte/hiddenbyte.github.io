@@ -1,0 +1,193 @@
+// Post page.
+@import 'tiles';
+
+$text-width: 720px;
+$text-padding: 16px;
+
+// The post's tile from the home page, as a slim banner. The title lines up with
+// the text below, with the date at the other end of the row if there is room.
+.tile--post {
+    min-height: 84px;
+
+    // Not a link, so it does not react to the pointer.
+    &:hover {
+        filter: none;
+    }
+
+    &.tile--cover {
+        min-height: 120px;
+    }
+
+    .tile-link {
+        flex: 0 1 $text-width + 2 * $text-padding;
+        box-sizing: border-box;
+        flex-flow: row wrap;
+        align-items: center;
+        align-content: center;
+        gap: 16px;
+        margin: 0 auto;
+        padding: $tile-padding $text-padding;
+    }
+
+    .tile-title, .tile-date {
+        align-self: center;
+        margin: (-$label-padding-y) (-$label-padding-x);
+    }
+
+    .tile-title {
+        font-size: 2em;
+    }
+}
+
+.post-content {
+    padding: 0 $text-padding;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+
+    > * {
+        box-sizing: border-box; // padding counts towards the width
+        max-width: $text-width;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    > :first-child {
+        margin-top: 28px;
+    }
+
+    > :last-child {
+        margin-bottom: 48px;
+    }
+
+    h2, h3, h4 {
+        margin-top: 1.6em;
+        margin-bottom: 0.5em;
+        line-height: 1.3;
+    }
+
+    h2 { font-size: 1.3em; }
+    h3 { font-size: 1.1em; }
+
+    ul, ol {
+        padding-left: 1.4em;
+    }
+
+    blockquote {
+        padding-left: 12px;
+        border-left: 3px solid $pallete-color-6;
+        color: $pallete-color-6;
+    }
+
+    img {
+        max-width: 100%;
+    }
+
+    // Long lines scroll inside their block instead of widening the page. Code
+    // with line numbers is a table, which needs the scrolling on the outer block.
+    pre, .highlight {
+        overflow-x: auto;
+    }
+
+    pre {
+        padding: 12px;
+        line-height: 1.45;
+    }
+
+    .highlight {
+        font-size: $code-font-size;
+    }
+}
+
+.photo {
+    margin: 0;
+    position: relative;
+
+    a {
+        display: block;
+        height: 100%;
+        transition: filter 0.2s ease;
+
+        &:hover {
+            filter: brightness(0.88);
+        }
+
+        &:focus-visible {
+            outline: 3px solid $accent-color;
+            outline-offset: -3px;
+            box-shadow: inset 0 0 0 6px #fff;
+        }
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    // Clicks on the caption go through to the photo, except on its links.
+    figcaption {
+        @include dark-label(0);
+        position: absolute;
+        left: $label-padding-x;
+        bottom: 12px;
+        max-width: calc(100% - #{4 * $label-padding-x});
+        line-height: 1.4;
+        pointer-events: none;
+
+        a {
+            display: inline;
+            color: inherit;
+            pointer-events: auto;
+        }
+    }
+}
+
+// Photos in a post's text column.
+.photo--single {
+    margin: 24px auto;
+}
+
+// Rows of uncropped photos, edge to edge. Each photo's width follows its
+// proportions (--ratio), which gives all photos in a row the same height.
+.post-content > .photo-mosaic {
+    max-width: none;
+    margin: 28px (-$text-padding);
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.photo-row {
+    display: flex;
+    gap: $tile-border-width;
+
+    + .photo-row {
+        margin-top: $tile-border-width;
+    }
+
+    .photo {
+        flex: var(--ratio) 1 0;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 500px) {
+    .tile--post .tile-title {
+        font-size: 1.5em;
+    }
+
+    .photo-row {
+        flex-direction: column;
+
+        .photo {
+            flex: none;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .photo a {
+        transition: none;
+    }
+}
