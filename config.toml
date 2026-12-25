@@ -2,6 +2,7 @@ baseURL = "https://mehul.pt/"
 languageCode = "en-us"
 title = "hiddenbyte.log"
 theme = ["mosaic", "classic"]
+timeout = "15m" # per page; GitHub is slow at resizing the photos of a new post
 
 [taxonomies]
   tag = "tags"
